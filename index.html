@@ -66,6 +66,17 @@ main{min-width:0}.intro{margin:0 0 18px}.intro h1{font-size:26px;margin:0 0 5px;
 .help-table th,.help-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.help-table th{background:#eaf0f3;font-size:12px}
 .hint .abc-help{margin-left:6px}
 @media(max-width:700px){.abc-types{grid-template-columns:1fr}}
+.graph-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.graph-box{position:relative}.graph-box svg{width:100%;height:auto;display:block}
+.graph-box .ring{fill:none;stroke:#d8e0e6;stroke-width:1}.graph-box .spoke{stroke:#d8e0e6;stroke-width:1}
+.graph-box .ring-lbl{font-size:10px;fill:#637381}.graph-box .ax-lbl{font-size:12.5px;font-weight:650;fill:#172b3a}
+.graph-box .area{fill:rgba(23,77,107,.22);stroke:#174d6b;stroke-width:2;stroke-linejoin:round}
+.graph-box .dot{fill:#174d6b;stroke:#fff;stroke-width:2}.graph-box .hit{fill:transparent;cursor:default}
+.graph-tip{position:absolute;pointer-events:none;background:#102f43;color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-115%);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.graph-tip.hidden{display:none}
+.graph-table td.n{text-align:right;font-variant-numeric:tabular-nums}.graph-table th.n{text-align:right}
+.graph-empty{padding:30px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+@media(max-width:700px){.graph-wrap{grid-template-columns:1fr}}
 .time-status{margin-top:10px;border-radius:8px;padding:9px 11px;font-size:13px;line-height:1.4;background:#eef2f5;color:#4c606e}
 .time-status strong{display:block;font-size:14px}
 .time-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.08);margin-top:7px;overflow:hidden}.time-bar span{display:block;height:100%;background:currentColor;border-radius:3px}
@@ -165,7 +176,7 @@ main{min-width:0}.intro{margin:0 0 18px}.intro h1{font-size:26px;margin:0 0 5px;
   </section>
 
   <section class="panel">
-    <div class="panel-head"><div><h2>5. Session plan</h2><p class="hint">Add activities in teaching order. Activity time is used to calculate the total session time.</p></div><div class="head-actions"><span class="time-badge hidden" id="sessionTimeBadge"></span><button class="btn btn-light btn-small" id="addActivity">+ Add activity</button></div></div>
+    <div class="panel-head"><div><h2>5. Session plan</h2><p class="hint">Add activities in teaching order. Activity time is used to calculate the total session time. <button type="button" class="abc-help" data-help="abcGraphDialog">Learning types graph</button></p></div><div class="head-actions"><span class="time-badge hidden" id="sessionTimeBadge"></span><button class="btn btn-light btn-small" id="addActivity">+ Add activity</button></div></div>
     <div class="item-list" id="activities"></div>
   </section>
 
@@ -205,6 +216,7 @@ main{min-width:0}.intro{margin:0 0 18px}.intro h1{font-size:26px;margin:0 0 5px;
     <h3>ABC learning types</h3>
     <p>Choose a type for each activity. The corresponding colour appears in the printed plan.</p>
     <button class="btn btn-light" id="abcInfoBtn" type="button" data-help="abcDialog">What are the ABC types?</button>
+    <button class="btn btn-light" id="abcGraphBtn" type="button" data-help="abcGraphDialog">Show learning types graph</button>
     <div class="abc-key">
       <div class="key Acq">Acq · Acquisition</div><div class="key Inv">Inv · Investigation</div>
       <div class="key Prac">Prac · Practice</div><div class="key Disc">Disc · Discussion</div>
@@ -260,6 +272,15 @@ main{min-width:0}.intro{margin:0 0 18px}.intro h1{font-size:26px;margin:0 0 5px;
       <li>Writing a one-minute paper at the end of class on the key idea and one open question.</li></ul></section>
   </div>
   <p class="note abc-foot">Tip: if a session plan is mostly Acquisition, try adding a Practice or Discussion activity after each block of content.</p>
+</div></dialog>
+<dialog id="abcGraphDialog" class="abc-dialog" aria-labelledby="abcGraphDialogTitle"><div class="abc-dialog-body">
+  <div class="abc-dialog-head">
+    <div><h2 id="abcGraphDialogTitle">Learning types in this session</h2>
+    <p id="abcGraphIntro">How the session is spread across the six ABC learning types, based on the activities in section 5.</p></div>
+    <button type="button" class="icon-btn abc-close" data-close aria-label="Close">✕</button>
+  </div>
+  <div id="abcGraphBody"></div>
+  <p class="note abc-foot">Each activity counts towards its one chosen ABC type. A balanced session usually shows a wider shape; a sharp spike towards one type (often Acquisition) suggests adding a more active task. Graph style adapted from the ABC Learning Design learning type activities graph (UCL; shared by @tuitzi).</p>
 </div></dialog>
 <dialog id="outcomesDialog" class="abc-dialog" aria-labelledby="outcomesDialogTitle"><div class="abc-dialog-body">
   <div class="abc-dialog-head">
@@ -610,10 +631,65 @@ function printDoc(){
 }
 function doPrint(){printDoc();window.print()}
 window.addEventListener("beforeprint",printDoc);
+// Learning types graph: a radar chart of the share of planned time per ABC type.
+const GRAPH_ORDER=["Acq","Collab","Disc","Inv","Prac","Prod"];
+function abcStats(acts){
+  const timed=acts.filter(a=>minutesOf(a)>0),useTime=timed.length>0;
+  const amount={};GRAPH_ORDER.forEach(k=>amount[k]=0);
+  const counts={};GRAPH_ORDER.forEach(k=>counts[k]=0);
+  acts.forEach(a=>{counts[a.abc]++;if(useTime)amount[a.abc]+=minutesOf(a);else amount[a.abc]++});
+  const total=GRAPH_ORDER.reduce((s,k)=>s+amount[k],0);
+  const share={};GRAPH_ORDER.forEach(k=>share[k]=total?amount[k]/total*100:0);
+  return{useTime,amount,counts,share,total,untimed:acts.length-timed.length};
+}
+function renderAbcGraph(){
+  syncFields();
+  const acts=plan.activities,box=$("abcGraphBody");
+  if(!acts.length){box.innerHTML=`<div class="graph-empty">Add activities in section 5 to see the graph.</div>`;return}
+  const st=abcStats(acts);
+  const peak=Math.max(...GRAPH_ORDER.map(k=>st.share[k]));
+  const max=Math.max(20,Math.ceil(peak/10)*10),step=max<=50?10:20;
+  const W=460,H=400,cx=W/2,cy=H/2+6,R=135;
+  const ang=i=>-Math.PI/2+i*2*Math.PI/GRAPH_ORDER.length;
+  const pt=(i,v)=>[cx+Math.cos(ang(i))*R*v/max,cy+Math.sin(ang(i))*R*v/max];
+  const f=n=>n.toFixed(1);
+  let svg="";
+  for(let v=step;v<=max;v+=step)svg+=`<polygon class="ring" points="${GRAPH_ORDER.map((_,i)=>pt(i,v).map(f).join(",")).join(" ")}"/>`;
+  GRAPH_ORDER.forEach((_,i)=>{const[x,y]=pt(i,max);svg+=`<line class="spoke" x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}"/>`});
+  for(let v=step;v<=max;v+=step)svg+=`<text class="ring-lbl" x="${cx+4}" y="${f(cy-R*v/max-3)}">${v}%</text>`;
+  svg+=`<polygon class="area" points="${GRAPH_ORDER.map((k,i)=>pt(i,st.share[k]).map(f).join(",")).join(" ")}"/>`;
+  GRAPH_ORDER.forEach((k,i)=>{
+    const[x,y]=pt(i,max*1.13),c=Math.cos(ang(i));
+    const anchor=Math.abs(c)<.2?"middle":c>0?"start":"end";
+    svg+=`<text class="ax-lbl" x="${f(x)}" y="${f(y+4)}" text-anchor="${anchor}">${ABC_NAMES[k]}</text>`;
+  });
+  GRAPH_ORDER.forEach((k,i)=>{const[x,y]=pt(i,st.share[k]);svg+=`<circle class="dot" cx="${f(x)}" cy="${f(y)}" r="4.5"/><circle class="hit" data-k="${k}" cx="${f(x)}" cy="${f(y)}" r="14"/>`});
+  const fmtAmt=k=>st.useTime?`${st.amount[k]} min`:`${st.amount[k]} ${st.amount[k]===1?"activity":"activities"}`;
+  const rows=GRAPH_ORDER.map(k=>`<tr><td><span class="key ${k}" style="display:inline-block">${k}</span> ${ABC_NAMES[k]}</td><td class="n">${st.useTime?st.amount[k]:st.counts[k]}</td><td class="n">${Math.round(st.share[k])}%</td></tr>`).join("");
+  const basis=st.useTime
+    ?`Share of ${fmtMins(Math.round(st.total))} of planned activity time.`+(st.untimed?` ${st.untimed} ${st.untimed===1?"activity has":"activities have"} no time yet and ${st.untimed===1?"isn't":"aren't"} counted.`:"")
+    :"No activity times entered yet, so this shows the share of activities instead. Add times in section 5 for a time-based graph.";
+  box.innerHTML=`<div class="graph-wrap">
+    <div class="graph-box"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Radar graph of learning types: ${GRAPH_ORDER.map(k=>ABC_NAMES[k]+" "+Math.round(st.share[k])+"%").join(", ")}">${svg}</svg><div class="graph-tip hidden" id="graphTip"></div></div>
+    <div><p class="note" style="margin:0 0 10px">${esc(basis)}</p>
+    <table class="help-table graph-table"><thead><tr><th>Learning type</th><th class="n">${st.useTime?"Minutes":"Activities"}</th><th class="n">Share</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>`;
+  const tip=$("graphTip"),gb=box.querySelector(".graph-box"),svgEl=gb.querySelector("svg");
+  svgEl.addEventListener("pointerover",e=>{
+    const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+    const r=svgEl.getBoundingClientRect(),g=gb.getBoundingClientRect(),sc=r.width/W;
+    tip.innerHTML=`<strong>${ABC_NAMES[k]}</strong><br>${Math.round(st.share[k])}% · ${fmtAmt(k)}`;
+    tip.style.left=(r.left-g.left+Number(e.target.getAttribute("cx"))*sc)+"px";
+    tip.style.top=(r.top-g.top+Number(e.target.getAttribute("cy"))*sc)+"px";
+    tip.classList.remove("hidden");
+  });
+  svgEl.addEventListener("pointerout",e=>{if(e.target.dataset&&e.target.dataset.k)tip.classList.add("hidden")});
+}
 // Help pop-ups: any element with data-help="<dialog id>" opens that dialog.
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-help]");if(!b)return;
   const d=$(b.dataset.help);if(!d)return;
+  if(d.id==="abcGraphDialog")renderAbcGraph();
   if(d.showModal)d.showModal();else d.setAttribute("open","");
 });
 document.querySelectorAll("dialog.abc-dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()}));
