@@ -84,6 +84,24 @@ main{min-width:0}.intro{margin:0 0 18px}.intro h1{font-size:26px;margin:0 0 5px;
 .panel-head .head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .ok{background:#e3f2ec!important;color:#1f6b55!important}.under{background:#fff3d6!important;color:#8a5a00!important}.over{background:#fbe5e5!important;color:#a33b3b!important}
 .field-note{font-size:11.5px;margin:4px 0 0;color:var(--muted)}.field-note.bad{color:#a33b3b}
+.ideas-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{border:1px solid #cbd6de;background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:650;color:#244356}
+.chip.on{background:#174d6b;border-color:#174d6b;color:#fff}
+.ideas-controls label{font-size:12px;color:#4c606e;display:inline-flex;gap:5px;align-items:center}
+.badge{display:inline-block;font-size:10.5px;font-weight:750;border-radius:4px;padding:1px 6px;letter-spacing:.02em}
+.b-V{background:#e3f2ec;color:#1f6b55;border:1px solid #b8dccd}.b-A{background:#fbe5e5;color:#a33b3b;border:1px solid #e9b8b8}
+.bank-type{border-radius:11px;padding:14px 16px;margin-bottom:12px}
+.bank-type h3{margin:0 0 4px;font-size:15px}.bank-type>p{margin:0 0 10px;font-size:13px}
+.bank-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bank-list{list-style:none;margin:0;padding:0;font-size:13px}
+.bank-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.55);margin-bottom:3px}
+.bank-list li span.t{flex:1}.bank-list li small{color:#5b6c78}
+.bank-list .add{border:1px solid #cbd6de;background:#fff;border-radius:5px;font-size:11px;font-weight:700;padding:2px 7px;color:#1b5878;white-space:nowrap}
+.bank-list .add:hover{background:#eef4f7}
+.bank-more{margin-top:10px}.bank-more .bank-list{columns:2;column-gap:12px}.bank-more .bank-list li{break-inside:avoid}
+.label-row .links{display:flex;gap:8px}
+@media(max-width:700px){.bank-cols{grid-template-columns:1fr}.bank-more .bank-list{columns:1}}
 .hidden{display:none!important}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#173d52;color:white;padding:10px 15px;border-radius:8px;box-shadow:var(--shadow);font-size:13px;z-index:20}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span-2,.span-3,.span-4{grid-column:span 2}.span-6{grid-column:span 2}}
@@ -217,6 +235,7 @@ main{min-width:0}.intro{margin:0 0 18px}.intro h1{font-size:26px;margin:0 0 5px;
     <p>Choose a type for each activity. The corresponding colour appears in the printed plan.</p>
     <button class="btn btn-light" id="abcInfoBtn" type="button" data-help="abcDialog">What are the ABC types?</button>
     <button class="btn btn-light" id="abcGraphBtn" type="button" data-help="abcGraphDialog">Show learning types graph</button>
+    <button class="btn btn-light" id="abcIdeasBtn" type="button">Activity ideas for each type</button>
     <div class="abc-key">
       <div class="key Acq">Acq · Acquisition</div><div class="key Inv">Inv · Investigation</div>
       <div class="key Prac">Prac · Practice</div><div class="key Disc">Disc · Discussion</div>
@@ -282,7 +301,17 @@ main{min-width:0}.intro{margin:0 0 18px}.intro h1{font-size:26px;margin:0 0 5px;
   <div id="abcGraphBody"></div>
   <p class="note abc-foot">Each activity counts towards its one chosen ABC type. A balanced session usually shows a wider shape; a sharp spike towards one type (often Acquisition) suggests adding a more active task. Graph style adapted from the ABC Learning Design learning type activities graph (UCL; shared by @tuitzi).</p>
 </div></dialog>
-<dialog id="outcomesDialog" class="abc-dialog" aria-labelledby="outcomesDialogTitle"><div class="abc-dialog-body">
+<dialog id="ideasDialog" class="abc-dialog" aria-labelledby="ideasDialogTitle"><div class="abc-dialog-body">
+  <div class="abc-dialog-head">
+    <div><h2 id="ideasDialogTitle">Activity ideas for each learning type</h2>
+    <p id="ideasIntro">Conventional and digital ideas for each type. <span class="badge b-V">V</span> means students' learning is visible; <span class="badge b-A">A</span> means it can be assessed (formative or summative).</p></div>
+    <button type="button" class="icon-btn abc-close" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="ideas-controls"><div class="chips" id="ideasChips"></div><label><input type="checkbox" id="ideasV"> Visible</label><label><input type="checkbox" id="ideasA"> Can be assessed</label></div>
+  <div id="ideasBody"></div>
+  <p class="note abc-foot">Adapted from the ABC Learning Design learning type cards and additional activities list by Clive Young and Nataša Perović, UCL (2015), <a href="https://abc-ld.org" target="_blank" rel="noopener">abc-ld.org</a>, CC BY-NC-SA 4.0. Learning types: Laurillard (2012).</p>
+</div></dialog>
+<dialog id="outcomesDialog"class="abc-dialog" aria-labelledby="outcomesDialogTitle"><div class="abc-dialog-body">
   <div class="abc-dialog-head">
     <div><h2 id="outcomesDialogTitle">Writing session learning outcomes</h2>
     <p>A learning outcome says what students will be able to <strong>do</strong> by the end of the session, in a way you could observe or check. Start with "Students will be able to…", then use one clear action verb, the content, and the context if it helps. Two to four outcomes is usually right for a one- or two-hour session.</p></div>
@@ -390,6 +419,36 @@ main{min-width:0}.intro{margin:0 0 18px}.intro h1{font-size:26px;margin:0 0 5px;
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script>
+// ABC activity bank. Adapted from the ABC Learning Design learning type cards and additional activities list
+// by Clive Young and Nataša Perović, UCL (2015), CC BY-NC-SA 4.0, https://abc-ld.org. Learning types: Laurillard (2012).
+// conv = conventional methods, digital = digital technology. In "more": v = visible learning, a = can be assessed
+// (formative or summative), m = usual mode ("f" face to face, "o" online).
+const ABC_BANK={
+  Acq:{def:"Learning through acquisition is what learners are doing when they are listening to a lecture or podcast, reading from books or websites, and watching demos or videos.",
+    conv:["Listening to teacher presentations face-to-face, lectures","Reading books, papers","Watching demonstrations, master classes"],
+    digital:["Reading multimedia, websites, digital documents and resources","Listening to podcasts, webcasts","Watching animations, videos"],
+    more:[{t:"Guided readings",h:"library resources",m:"o"},{t:"Open educational resources (OER)",h:"external",m:"o"},{t:"Podcast",h:"visible if students make it",v:1,m:"o"},{t:"Webinars",h:"virtual classroom",v:1,m:"o"},{t:"Q&A forum where teachers answer student questions",h:"forum",v:1,m:"o"},{t:"Video lectures",h:"webcast",m:"o"},{t:"Online videos",h:"e.g. YouTube",m:"o"},{t:"Field or lab observations",h:"media, blog or wiki",v:1,m:"f"},{t:"Formative MCQs with automatic feedback",h:"quiz",v:1,m:"o"},{t:"Portfolios",h:"e-portfolio",v:1,m:"o"}]},
+  Inv:{def:"Learning through investigation guides the learner to explore, compare and critique the texts, documents and resources that reflect the concepts and ideas being taught.",
+    conv:["Using text-based study guides","Analysing the ideas and information in a range of materials and resources","Using conventional methods to collect and analyse data","Comparing texts","Searching and evaluating information and ideas"],
+    digital:["Using online advice and guidance","Analysing the ideas and information in a range of digital resources","Using digital tools to collect and analyse data","Comparing digital texts","Using digital tools for searching and evaluating information and ideas"],
+    more:[{t:"Web search",h:"forum, wiki",v:1,m:"o"},{t:"Open educational resources (OER)",h:"external",m:"o"},{t:"Literature reviews and critiques",h:"forum, blog, wiki",v:1,m:"o"},{t:"Field or lab observations",h:"media, blog or wiki",v:1,m:"f"},{t:"Action research",v:1,m:"f"},{t:"Authentic research or data analysis, written up as a paper",v:1,m:"o"},{t:"Lead a group project",v:1,m:"f"}]},
+  Prac:{def:"Learning through practice enables the learner to adapt their actions to the task goal, and use the feedback to improve their next action. Feedback may come from self-reflection, from peers, from the teacher, or from the activity itself, if it shows them how to improve the result of their action in relation to the goal.",
+    conv:["Using models","Practising exercises","Doing practice-based projects","Labs","Field trips","Face-to-face role-play activities"],
+    digital:["Using models","Simulations","Microworlds","Virtual labs and field trips","Online role-play activities"],
+    more:[{t:"Formative MCQs with automatic feedback",h:"quiz",v:1,a:1,m:"o"},{t:"Online role play",h:"forum, virtual classroom",m:"o"},{t:"Reflective tasks, group or individual",h:"forum",v:1,a:1,m:"o"},{t:"Case studies",h:"forum, lesson",v:1,a:1,m:"o"},{t:"Rapid-fire exam questions",h:"forum",v:1,a:1,m:"o"},{t:"Advanced role play: you are the consultant",v:1,m:"f"}]},
+  Disc:{def:"Learning through discussion requires the learner to articulate their ideas and questions, and to challenge and respond to the ideas and questions from the teacher, and/or from their peers.",
+    conv:["Tutorials","Seminars","Discussion groups","Class discussions"],
+    digital:["Online tutorials","Online seminars","Email discussions","Online discussion groups","Discussion forums","Web conferencing, live or asynchronous"],
+    more:[{t:"Interview an expert",h:"forum, chat",v:1,m:"o"},{t:"Webinars",h:"virtual classroom",v:1,m:"o"},{t:"Model answers or examples of previous work",h:"forum",m:"o"},{t:"Analyse chat text",h:"in course or uploaded",v:1,m:"o"},{t:"Job or professional reflections",h:"blog",v:1,a:1,m:"o"},{t:"Group discussions on the topic, problem or reading",h:"chat, blog, wiki",v:1,a:1,m:"o"},{t:"Take part in social networking",h:"external",v:1,m:"o"},{t:"Reflective tasks, group or individual",h:"forum",v:1,a:1,m:"o"},{t:"Special interest groups share on a topic",h:"forum",v:1,m:"o"},{t:"Lead a group project",v:1,a:1,m:"f"}]},
+  Collab:{def:"Learning through collaboration embraces mainly discussion, practice, and production. Building on investigations and acquisition it is about taking part in the process of knowledge building itself.",
+    conv:["Small group project","Discussing others' outputs","Building a joint output"],
+    digital:["Small group projects using online forums, wikis, chat rooms, etc.","Discussing others' outputs online","Building a joint digital output"],
+    more:[{t:"Collaborative wiki: what do we know about …?",h:"wiki",v:1,a:1,m:"o"},{t:"Develop a shared resource library",h:"database, glossary, wiki",v:1,m:"o"},{t:"Take part in social networking",h:"external",v:1,m:"o"},{t:"Special interest groups share on a topic",h:"forum",v:1,m:"o"},{t:"Mentor other learners",v:1,m:"f"}]},
+  Prod:{def:"Learning through production is the way the teacher motivates the learner to consolidate what they have learned by articulating their current conceptual understanding and how they used it in practice.",
+    conv:["Statements","Essays","Reports","Accounts","Designs","Performances","Artefacts","Animations","Models","Videos"],
+    digital:["Producing and storing digital documents","Representations of designs","Performances, artefacts","Animations","Models","Resources","Slideshows","Photos","Videos","Blogs","E-portfolios"],
+    more:[{t:"Interview an expert",h:"video, forum, chat",v:1,a:1,m:"o"},{t:"Literature reviews and critiques",h:"forum, blog, wiki",v:1,a:1,m:"o"},{t:"Formative MCQs with automatic feedback",h:"quiz",v:1,a:1,m:"o"},{t:"Develop a shared resource library",h:"database, glossary, wiki",v:1,a:1,m:"o"},{t:"Show or demonstrate learning",h:"displays, posters, presentations",v:1,a:1,m:"f"},{t:"Portfolios",h:"e-portfolio",v:1,a:1,m:"o"},{t:"Case studies",h:"forum, lesson",v:1,a:1,m:"o"},{t:"Summarisation tasks",h:"upload texts, individual or group",v:1,a:1,m:"o"},{t:"Rapid-fire exam questions",h:"forum",v:1,a:1,m:"o"},{t:"Concept mapping",v:1,m:"o"},{t:"Create a video of a performance",h:"media",v:1,a:1,m:"o"},{t:"Audio commentary on a performance",h:"media",v:1,a:1,m:"o"},{t:"Online or virtual classroom viva",v:1,a:1,m:"o"},{t:"Make and give a presentation",v:1,a:1,m:"f"},{t:"Video blog",v:1,a:1,m:"o"},{t:"Write a report",v:1,a:1,m:"o"},{t:"Make an analysis",v:1,a:1,m:"o"},{t:"Advanced role play: you are the consultant",v:1,m:"f"},{t:"Action plan for the workplace",v:1,a:1,m:"o"},{t:"Action plan for further study",v:1,a:1,m:"o"},{t:"Authentic research or data analysis, written up as a paper",v:1,a:1,m:"o"},{t:"Prepare a professional briefing",v:1,a:1,m:"o"},{t:"Create or make a case study",v:1,a:1,m:"o"},{t:"Create a podcast",h:"media",v:1,a:1,m:"o"},{t:"Work assignment",h:"blog or report",v:1,a:1,m:"o"},{t:"Interview professional colleagues",v:1,a:1,m:"f"},{t:"Lead a group project",v:1,a:1,m:"f"}]}
+};
 const ABC = ["Acq","Inv","Prac","Disc","Collab","Prod"];
 const ABC_NAMES = {Acq:"Acquisition",Inv:"Investigation",Prac:"Practice",Disc:"Discussion",Collab:"Collaboration",Prod:"Production"};
 const blank = () => ({course:"",week:"",topic:"",duration:"",group:"",teachers:"",resources:"",room:"",outcomes:[],evaluations:[],activities:[{content:"",method:"",activity:"",abc:"Acq",resources:"",time:""}],reflection:{worked:"",change:"",followup:""},includeReflection:true});
@@ -461,7 +520,7 @@ function renderActivities(){
       ${textarea("Content","content",a.content,"e.g. Introduction to key concepts").replace('class="field"','class="field span-2"')}
       ${textarea("Teaching method","method",a.method,"e.g. Tutor led").replace('class="field"','class="field span-2"').replace('<label>Teaching method</label>','<div class="label-row"><label>Teaching method</label><button type="button" class="abc-help" data-help="methodDialog">Method vs activity?</button></div>')}
       ${textarea("Student activity","activity",a.activity,"What students do").replace('class="field"','class="field span-2"')}
-      <div class="field span-2"><div class="label-row"><label>ABC type</label><button type="button" class="abc-help" data-help="abcDialog">What's this?</button></div><select aria-label="Activity ${i+1} ABC type" data-key="abc">${ABC.map(x=>`<option ${a.abc===x?"selected":""} value="${x}">${x} · ${ABC_NAMES[x]}</option>`).join("")}</select></div>
+      <div class="field span-2"><div class="label-row"><label>ABC type</label><span class="links"><button type="button" class="abc-help" data-ideas="${i}" title="Activity ideas for this learning type">Ideas</button><button type="button" class="abc-help" data-help="abcDialog">What's this?</button></span></div><select aria-label="Activity ${i+1} ABC type" data-key="abc">${ABC.map(x=>`<option ${a.abc===x?"selected":""} value="${x}">${x} · ${ABC_NAMES[x]}</option>`).join("")}</select></div>
       <div class="field span-2"><label>Resources</label><input aria-label="Activity ${i+1} resources" data-key="resources" value="${esc(a.resources)}" placeholder="Resources used"></div>
       <div class="field span-2"><label>Time (minutes)</label><input aria-label="Activity ${i+1} time in minutes" data-key="time" type="number" min="0" step="1" value="${esc(a.time)}" placeholder="e.g. 10"></div>
     </div></div>`).join("");
@@ -685,6 +744,40 @@ function renderAbcGraph(){
   });
   svgEl.addEventListener("pointerout",e=>{if(e.target.dataset&&e.target.dataset.k)tip.classList.add("hidden")});
 }
+// Activity ideas: suggestions for each ABC type, from the ABC Learning Design activity bank.
+let ideasType="Acq",ideasFor=null;
+const ideaItems=k=>[...ABC_BANK[k].conv.map(t=>({t,src:"conv"})),...ABC_BANK[k].digital.map(t=>({t,src:"digital"})),...ABC_BANK[k].more.map(x=>({...x,src:"more"}))];
+const ideaText=x=>x.t+(x.h&&x.src==="more"&&!/^visible if/.test(x.h)?` (${x.h})`:"");
+function renderIdeas(){
+  const v=$("ideasV").checked,a=$("ideasA").checked,k=ideasType;
+  $("ideasChips").innerHTML=ABC.map(x=>`<button type="button" class="chip ${x===k?"on":""}" data-t="${x}" aria-pressed="${x===k}">${ABC_NAMES[x]}</button>`).join("");
+  const btn=ideasFor!=null?"Use this":"";
+  const items=ideaItems(k).map((x,i)=>({x,i})).filter(o=>(!v||(o.x.src==="more"&&o.x.v))&&(!a||(o.x.src==="more"&&o.x.a)));
+  const li=o=>`<li><span class="t">${esc(o.x.t)}${o.x.h?` <small>· ${esc(o.x.h)}</small>`:""}</span>${o.x.src==="more"?(o.x.v?'<span class="badge b-V" title="Visible learning">V</span>':"")+(o.x.a?'<span class="badge b-A" title="Can be assessed">A</span>':""):""}${btn?`<button type="button" class="add" data-i="${o.i}">${btn}</button>`:""}</li>`;
+  const part=src=>items.filter(o=>o.x.src===src).map(li).join("");
+  const conv=part("conv"),dig=part("digital"),more=part("more");
+  $("ideasBody").innerHTML=`<div class="bank-type ${k}"><h3>${k} · ${ABC_NAMES[k]}</h3><p>${esc(ABC_BANK[k].def)}</p>
+    ${conv||dig?`<div class="bank-cols"><div>${conv?`<p class="abc-label">Conventional</p><ul class="bank-list">${conv}</ul>`:""}</div><div>${dig?`<p class="abc-label">Digital</p><ul class="bank-list">${dig}</ul>`:""}</div></div>`:""}
+    ${more?`<div class="bank-more"><p class="abc-label">More activity ideas</p><ul class="bank-list">${more}</ul></div>`:""}
+    ${!items.length?`<p class="note">No ideas match these filters.</p>`:""}</div>`;
+}
+function openIdeas(i){
+  ideasFor=i;ideasType=i!=null&&ABC.includes(plan.activities[i].abc)?plan.activities[i].abc:ideasType;
+  $("ideasDialogTitle").textContent=i!=null?`Ideas for activity ${i+1}`:"Activity ideas for each learning type";
+  $("ideasIntro").firstChild.textContent=i!=null?"Choose an idea to add it to this activity's student activity. Picking another type here also changes the activity's ABC type. ":"Conventional and digital ideas for each type. ";
+  renderIdeas();$("ideasDialog").showModal();
+}
+$("abcIdeasBtn").onclick=()=>openIdeas(null);
+$("activities").addEventListener("click",e=>{const b=e.target.closest("[data-ideas]");if(b)openIdeas(Number(b.dataset.ideas))});
+$("ideasChips").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;ideasType=b.dataset.t;renderIdeas()});
+["ideasV","ideasA"].forEach(id=>$(id).addEventListener("input",renderIdeas));
+$("ideasBody").addEventListener("click",e=>{
+  const b=e.target.closest("button.add");if(!b||ideasFor==null)return;
+  const act=plan.activities[ideasFor];if(!act)return;
+  const text=ideaText(ideaItems(ideasType)[Number(b.dataset.i)]);
+  act.activity=act.activity.trim()?act.activity.replace(/\s+$/,"")+"\n"+text:text;act.abc=ideasType;
+  $("ideasDialog").close();renderAll();toast(`Added to activity ${ideasFor+1}.`);
+});
 // Help pop-ups: any element with data-help="<dialog id>" opens that dialog.
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-help]");if(!b)return;
